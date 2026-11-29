@@ -44,23 +44,27 @@ jobs:
           comment = os.environ.get("COMMENT_BODY", "").strip()
 
           def call_naparnik(system_prompt, user_prompt):
-              req = urllib.request.Request(
-                  "https://1c.ai",
-                  data=json.dumps({
-                      "model": "1c-naparnik",
-                      "messages": [
-                          {"role": "system", "content": system_prompt},
-                          {"role": "user", "content": user_prompt}
-                      ]
-                  }).encode("utf-8"),
-                  headers={
-                      "Authorization": f"Bearer {token}",
-                      "Content-Type": "application/json"
-                  }
-              )
-              with urllib.request.urlopen(req) as resp:
-                  data = json.loads(resp.read().decode("utf-8"))
-                  return data["choices"][0]["message"]["content"]
+              for url in ["https://1c.ai", "https://1c.ai"]:
+                  try:
+                      req = urllib.request.Request(
+                          url,
+                          data=json.dumps({
+                              "model": "1c-naparnik",
+                              "messages": [
+                                  {"role": "system", "content": system_prompt},
+                                  {"role": "user", "content": user_prompt}
+                              ]
+                          }).encode("utf-8"),
+                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "1C-EDT-Naparnik-Client/1.0"}
+                      )
+                      with urllib.request.urlopen(req, timeout=30) as resp:
+                          raw = resp.read().decode("utf-8", errors="ignore")
+                          return json.loads(raw)["choices"]["message"]["content"]
+                  except Exception as e:
+                      err_text = e.read().decode("utf-8", errors="ignore")[:300] if hasattr(e, "read") else str(e)
+                      last_err = f"{url} -> {e} | {err_text}"
+              post_github_comment(f"Ошибка API 1С:Напарника:\n```text\n{last_err}\n```")
+              exit(0)
 
           def post_github_comment(text):
               req = urllib.request.Request(
