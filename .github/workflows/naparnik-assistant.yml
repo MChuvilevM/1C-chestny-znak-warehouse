@@ -1,0 +1,114 @@
+name: 1C:Naparnik Co-Developer
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  naparnik-co-dev:
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/naparnik'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: \${{ github.event.pull_request.head.ref || github.ref }}
+
+      - name: Run 1C:Naparnik Assistant
+        env:
+          NAPARNIK_TOKEN: \${{ secrets.NAPARNIK_API_KEY }}
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: \${{ github.event_name }}
+          COMMENT_BODY: \${{ github.event.comment.body }}
+          ISSUE_NUMBER: \${{ github.event.issue.number || github.event.pull_request.number }}
+          REPO: \${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import os, json, subprocess, urllib.request
+
+          token = os.environ["NAPARNIK_TOKEN"]
+          gh_token = os.environ["GITHUB_TOKEN"]
+          repo = os.environ["REPO"]
+          issue_num = os.environ["ISSUE_NUMBER"]
+          event_name = os.environ["EVENT_NAME"]
+          comment = os.environ.get("COMMENT_BODY", "").strip()
+
+          def call_naparnik(system_prompt, user_prompt):
+              req = urllib.request.Request(
+                  "https://1c.ai",
+                  data=json.dumps({
+                      "model": "1c-naparnik",
+                      "messages": [
+                          {"role": "system", "content": system_prompt},
+                          {"role": "user", "content": user_prompt}
+                      ]
+                  }).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Content-Type": "application/json"
+                  }
+              )
+              with urllib.request.urlopen(req) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+                  return data["choices"][0]["message"]["content"]
+
+          def post_github_comment(text):
+              req = urllib.request.Request(
+                  f"https://github.com{repo}/issues/{issue_num}/comments",
+                  data=json.dumps({"body": text}).encode("utf-8"),
+                  headers={
+                      "Authorization": f"Bearer {gh_token}",
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json"
+                  }
+              )
+              urllib.request.urlopen(req)
+
+          if event_name == "pull_request":
+              diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"]).decode("utf-8", errors="ignore")[:8000]
+              if not diff:
+                  diff = "Изменений в диффе не найдено."
+              reply = call_naparnik(
+                  "Ты старший разработчик 1С и напарник по проекту. Проанализируй diff, укажи ошибки BSL/БСП, оптимизируй запросы и предложи улучшения.",
+                  f"Проверь изменения в Pull Request:\n\n{diff}"
+              )
+              post_github_comment(f"### 🤖 Разбор от 1С:Напарника\n\n{reply}")
+
+          elif event_name == "issue_comment":
+              parts = comment.split(maxsplit=2)
+              if len(parts) < 3:
+                  post_github_comment("Укажи путь к файлу и задачу: `/naparnik путь/к/файлу.bsl что сделать`")
+                  exit(0)
+              _, filepath, task = parts
+              current_code = ""
+              if os.path.exists(filepath):
+                  with open(filepath, "r", encoding="utf-8") as f:
+                      current_code = f.read()
+
+              new_code = call_naparnik(
+                  "Ты разработчик 1С (BSL, БСП, 8.3). Верни ТОЛЬКО готовый обновленный код файла без markdown-оберток ```bsl и пояснений.",
+                  f"Файл: {filepath}\nЗадача: {task}\n\nТекущий код:\n{current_code}"
+              )
+              new_code = new_code.replace("```bsl", "").replace("```", "").strip() + "\n"
+              os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+              with open(filepath, "w", encoding="utf-8") as f:
+                  f.write(new_code)
+
+              subprocess.run(["git", "config", "user.name", "1C:Naparnik Bot"], check=True)
+              subprocess.run(["git", "config", "user.email", "naparnik-bot@://github.com"], check=True)
+              subprocess.run(["git", "add", filepath], check=True)
+              subprocess.run(["git", "commit", "-m", f"feat(naparnik): {task[:60]}"], check=True)
+              subprocess.run(["git", "push"], check=True)
+
+              post_github_comment(f"✅ Готово. Обновил файл `{filepath}` по задаче: *{task}* и запушил коммит в ветку.")
+          EOF
