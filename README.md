@@ -1,5 +1,18 @@
 # Учёт маркированного товара и склада (1С:Предприятие 8.3)
 
+---
+
+## Публикация на Инфостарте
+
+Подробный обзор архитектуры, сценариев работы и обсуждение проекта доступны на портале **Инфостарт**:
+
+<a href="ВАША_ССЫЛКА_НА_ПУБЛИКАЦИЮ_INFOSTART" target="_blank">
+  <img src="https://infostart.ru" alt="Инфостарт" height="36">
+</a>
+
+👉 **[Читать статью и скачать обработку на Infostart.ru](https://infostart.ru/1c/articles/2861688/)**
+
+
 ![1C:Enterprise 8.3](https://img.shields.io/badge/1С:Предприятие-8.3_BSL-FFCC00?style=plastic&labelColor=E30613&logoColor=white)
 ![Честный ЗНАК](https://img.shields.io/badge/ИС_МП-Честный_ЗНАК-00A86B?style=plastic&logo=databricks&logoColor=white)
 ![GS1 DataMatrix](https://img.shields.io/badge/Маркировка-GS1_DataMatrix-1E3A8A?style=plastic&logo=barcode&logoColor=white)
