@@ -6,8 +6,8 @@
 
 Подробный обзор архитектуры, сценариев работы и обсуждение проекта доступны на портале **Инфостарт**:
 
-<a href="ВАША_ССЫЛКА_НА_ПУБЛИКАЦИЮ_INFOSTART" target="_blank">
-  <img src="https://infostart.ru" alt="Инфостарт" height="36">
+<a href="https://infostart.ru/1c/articles/2861688/" target="_blank">
+  <img src="https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg" alt="Инфостарт" height="36">
 </a>
 
 👉 **[Читать статью и скачать обработку на Infostart.ru](https://infostart.ru/1c/articles/2861688/)**
