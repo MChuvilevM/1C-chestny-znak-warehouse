@@ -4,7 +4,7 @@
 ![Честный ЗНАК](https://img.shields.io/badge/ИС_МП-Честный_ЗНАК-00A86B?style=plastic&logo=databricks&logoColor=white)
 ![GS1 DataMatrix](https://img.shields.io/badge/Маркировка-GS1_DataMatrix-1E3A8A?style=plastic&logo=barcode&logoColor=white)
 ![REST API](https://img.shields.io/badge/REST_API-JSON_%2F_HTTP-009688?style=plastic&logo=fastapi&logoColor=white)
-
+[![OpenYellow](https://openyellow.openintegrations.dev/data/badges/1471653826.png)](https://openyellow.org/grid?filter=top&repo=1471653826)
 ---
 
 ## Публикация на Инфостарте
