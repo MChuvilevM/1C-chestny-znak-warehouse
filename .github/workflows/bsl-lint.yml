@@ -6,22 +6,31 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java 21
-        uses: actions/setup-java@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
-
-      - name: Download and Run BSL Language Server
+      - name: Загрузка BSL Language Server
+        run: gh release download --repo 1c-syntax/bsl-language-server --pattern "*exec.jar" -O bsl-ls.jar
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Анализ BSL-исходников
+        shell: bash
         run: |
-          gh release download --repo 1c-syntax/bsl-language-server --pattern "*exec.jar" -O bsl-ls.jar
-          java -jar bsl-ls.jar --analyze --src-dir ./src --reporter console
+          set -o pipefail
+          java -Xmx2g -jar bsl-ls.jar --analyze --srcDir "./Конфигурация" --reporter console 2>&1 | tee bsl-analysis.log
+      - name: Ошибки анализа блокируют workflow
+        shell: bash
+        run: |
+          if grep -q "severity = Error" bsl-analysis.log; then
+            echo "::error::BSL Language Server обнаружил ошибки уровня Error."
+            exit 1
+          fi
