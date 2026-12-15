@@ -32,7 +32,6 @@
 
 КонецПроцедуры
 
-
 // BSLLS:UnusedLocalVariable-on
 
 #КонецОбласти
